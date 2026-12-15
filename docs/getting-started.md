@@ -26,12 +26,12 @@ json = ~S"""
 ]}
 """
 
-DeltaHtml.to_html(json)
+QuillDelta.to_html(json)
 # => "<h2>Menu</h2><p>Tea &amp; coffee</p>"
 ```
 
 Already decoded the JSON? Pass the string-keyed map or its `"ops"` list
-directly. `DeltaHtml.to_html/2` also accepts a JSON array of operations.
+directly. `QuillDelta.to_html/2` also accepts a JSON array of operations.
 
 Inline attributes such as `bold` apply to content. A block attribute such as
 `header` belongs to the newline **ending** the line. A single insert containing
@@ -44,7 +44,7 @@ HEEx escapes strings by default. To display the generated tags, mark the
 renderer’s output as HTML in the body of your template:
 
 ```heex
-<article>{Phoenix.HTML.raw(DeltaHtml.to_html(@post.body))}</article>
+<article>{Phoenix.HTML.raw(QuillDelta.to_html(@post.body))}</article>
 ```
 
 Only pass rendered HTML to `raw/1`. For user submissions, review the

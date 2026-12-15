@@ -1,10 +1,10 @@
-defmodule DeltaHtmlTest do
+defmodule QuillDeltaTest do
   use ExUnit.Case, async: true
 
-  import DeltaHtml
-  import DeltaHtml.Document
+  import QuillDelta
+  import QuillDelta.Document
 
-  doctest DeltaHtml
+  doctest QuillDelta
 
   test "empty input" do
     assert to_html([%{"insert" => "\n"}]) == "<p></p>"

@@ -1,8 +1,8 @@
 {
-  "name": "delta-html-quill-harness",
+  "name": "quill-delta-quill-harness",
   "version": "1.0.0",
   "private": true,
-  "description": "Reference Quill renderer harness for delta_html tests",
+  "description": "Reference Quill renderer harness for quill_delta tests",
   "type": "module",
   "dependencies": {
     "jsdom": "31.3.0",

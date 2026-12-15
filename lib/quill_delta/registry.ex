@@ -1,24 +1,24 @@
-defmodule DeltaHtml.Registry do
+defmodule QuillDelta.Registry do
   @moduledoc """
   A reusable, immutable set of renderers. Like Quill's registry, it associates
   names in the Delta with formats and embeds. Registration returns a new
   registry; it never changes another editor's output.
 
-      iex> alias DeltaHtml.Registry
+      iex> alias QuillDelta.Registry
       iex> bold = fn true, node -> {"b", [], [node]} end
       iex> registry = Registry.register(Registry.new(), {:inline, "bold", bold})
       iex> ops = [%{"insert" => "Hi", "attributes" => %{"bold" => true}}]
-      iex> DeltaHtml.to_html(ops, registry: registry)
+      iex> QuillDelta.to_html(ops, registry: registry)
       "<p><b>Hi</b></p>"
-      iex> DeltaHtml.to_html(ops)
+      iex> QuillDelta.to_html(ops)
       "<p><strong>Hi</strong></p>"
 
   Use `fetch!/3` to delegate to the previous renderer when extending a format.
-  See `DeltaHtml.Plugins` for callback signatures.
+  See `QuillDelta.Plugins` for callback signatures.
   """
 
-  alias DeltaHtml.Formats
-  alias DeltaHtml.Plugins
+  alias QuillDelta.Formats
+  alias QuillDelta.Plugins
 
   defstruct inline: [], block: [], group: [], attribute: [], embeds: %{}
   @typep formats :: [{String.t(), function()}]

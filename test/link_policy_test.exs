@@ -1,10 +1,10 @@
-defmodule DeltaHtml.LinkPolicyTest do
+defmodule QuillDelta.LinkPolicyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  import DeltaHtml.Generators
+  import QuillDelta.Generators
 
-  alias DeltaHtml.Document
+  alias QuillDelta.Document
 
   test "oversized URLs are omitted without truncating their destinations" do
     url = String.pad_trailing("https://example.org/", 8192, "a")
@@ -15,8 +15,8 @@ defmodule DeltaHtml.LinkPolicyTest do
     end
 
     for type <- ~w(image video) do
-      assert DeltaHtml.to_html([%{"insert" => %{type => url}}], urls: true) =~ url
-      assert DeltaHtml.to_html([%{"insert" => %{type => url <> "a"}}], urls: true) == ""
+      assert QuillDelta.to_html([%{"insert" => %{type => url}}], urls: true) =~ url
+      assert QuillDelta.to_html([%{"insert" => %{type => url <> "a"}}], urls: true) == ""
     end
   end
 
@@ -24,10 +24,10 @@ defmodule DeltaHtml.LinkPolicyTest do
     # Two copies share 8,192 + 32 * 4 bytes.
     url = String.pad_trailing("https://example.org/", 4160, "&")
     op = fn href -> [%{"insert" => "x\ny\n", "attributes" => %{"link" => href}}] end
-    html = DeltaHtml.to_html(op.(url))
+    html = QuillDelta.to_html(op.(url))
     assert length(:binary.matches(html, "<a ")) == 2
     assert html =~ "&amp;"
-    assert DeltaHtml.to_html(op.(url <> "a")) == "<p>x</p><p>y</p>"
+    assert QuillDelta.to_html(op.(url <> "a")) == "<p>x</p><p>y</p>"
   end
 
   test "a repeated destination cannot overwhelm short lines, but text and formatting survive" do
@@ -36,15 +36,15 @@ defmodule DeltaHtml.LinkPolicyTest do
 
     for separator <- ["\n", "\r", "\r\n"] do
       op = %{"insert" => String.duplicate("x" <> separator, 100), "attributes" => attrs}
-      assert DeltaHtml.to_html([op]) == String.duplicate("<p><strong>x</strong></p>", 100)
+      assert QuillDelta.to_html([op]) == String.duplicate("<p><strong>x</strong></p>", 100)
 
       plugin = {:inline, "link", fn ^url, _ -> "custom" end}
-      assert DeltaHtml.to_html([op], plugins: [plugin]) =~ "<strong>custom</strong>"
+      assert QuillDelta.to_html([op], plugins: [plugin]) =~ "<strong>custom</strong>"
     end
 
     # Blank lines don't generate anchors.
     sparse = "a" <> String.duplicate("\n", 100) <> "b"
-    html = DeltaHtml.to_html([%{"insert" => sparse, "attributes" => attrs}])
+    html = QuillDelta.to_html([%{"insert" => sparse, "attributes" => attrs}])
     assert length(:binary.matches(html, url)) == 2
   end
 
@@ -91,28 +91,28 @@ defmodule DeltaHtml.LinkPolicyTest do
 
   test "appending defaults cannot override a URL policy" do
     ops = [%{"insert" => "Call", "attributes" => %{"link" => "tel:123"}}]
-    assert DeltaHtml.to_html(ops, urls: false, urls: true) == "<p>Call</p>"
+    assert QuillDelta.to_html(ops, urls: false, urls: true) == "<p>Call</p>"
   end
 
   test "a delegated link renderer honors the options passed by the plugin" do
-    default = DeltaHtml.Registry.fetch!(DeltaHtml.Registry.new(), :inline, "link")
+    default = QuillDelta.Registry.fetch!(QuillDelta.Registry.new(), :inline, "link")
     plugin = {:inline, "link", fn url, node, opts -> default.(url, node, Keyword.put(opts, :urls, false)) end}
     ops = [%{"insert" => "x", "attributes" => %{"link" => "https://example.org"}}]
-    assert DeltaHtml.to_html(ops, plugins: [plugin], urls: true) == "<p>x</p>"
+    assert QuillDelta.to_html(ops, plugins: [plugin], urls: true) == "<p>x</p>"
   end
 
   test "disabling links preserves other formatting" do
     ops = [%{"insert" => "Call", "attributes" => %{"link" => "tel:123", "bold" => true}}]
-    assert DeltaHtml.to_html(ops, urls: [link: false]) == "<p><strong>Call</strong></p>"
+    assert QuillDelta.to_html(ops, urls: [link: false]) == "<p><strong>Call</strong></p>"
   end
 
   test "images stay disabled by default even when reusing a registry across renders" do
-    registry = DeltaHtml.Registry.new()
+    registry = QuillDelta.Registry.new()
     ops = Document.line(Document.embed(:image, "https://example.org/a"))
 
-    assert DeltaHtml.to_html(ops, registry: registry, urls: [image: true]) =~ "<img"
-    assert DeltaHtml.to_html(ops, registry: registry) == "<p></p>"
-    assert DeltaHtml.to_html(ops) == "<p></p>"
+    assert QuillDelta.to_html(ops, registry: registry, urls: [image: true]) =~ "<img"
+    assert QuillDelta.to_html(ops, registry: registry) == "<p></p>"
+    assert QuillDelta.to_html(ops) == "<p></p>"
   end
 
   property "global URL rules apply to links, images and videos alike" do
@@ -143,19 +143,19 @@ defmodule DeltaHtml.LinkPolicyTest do
     images = if image, do: [{"img", [{"src", url}], []}], else: []
     videos = if video, do: [{"a", [{"href", url}], [url]}], else: []
 
-    tree = ops |> DeltaHtml.to_html(urls: rules) |> LazyHTML.from_fragment() |> LazyHTML.to_tree(sort_attributes: true)
+    tree = ops |> QuillDelta.to_html(urls: rules) |> LazyHTML.from_fragment() |> LazyHTML.to_tree(sort_attributes: true)
     assert tree == [{"p", [], [strong | images]} | videos]
   end
 
   test "misconfigured rules fail before rendering" do
     for opts <- [[link_sanitization: :strict], [urls: :strict], [urls: [images: false]], [urls: [link: nil]]] do
-      assert_raise ArgumentError, fn -> DeltaHtml.to_html([], opts) end
+      assert_raise ArgumentError, fn -> QuillDelta.to_html([], opts) end
     end
   end
 
   defp link(url, policy) do
     [%{"insert" => "text", "attributes" => %{"link" => url}}]
-    |> DeltaHtml.to_html(urls: policy)
+    |> QuillDelta.to_html(urls: policy)
     |> LazyHTML.from_fragment()
     |> LazyHTML.to_tree(sort_attributes: true)
     |> case do

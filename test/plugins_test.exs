@@ -1,12 +1,12 @@
-defmodule DeltaHtml.PluginsTest do
+defmodule QuillDelta.PluginsTest do
   use ExUnit.Case, async: true
 
-  import DeltaHtml
-  import DeltaHtml.Document
+  import QuillDelta
+  import QuillDelta.Document
 
-  alias DeltaHtml.Registry
+  alias QuillDelta.Registry
 
-  doctest DeltaHtml.Plugins
+  doctest QuillDelta.Plugins
   doctest Registry
 
   test "extend an existing renderer and override it for one call in its original position" do

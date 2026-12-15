@@ -1,4 +1,4 @@
-defmodule DeltaHtml.DependencyFloorsTest do
+defmodule QuillDelta.DependencyFloorsTest do
   use ExUnit.Case, async: true
 
   @oldest_lock Path.expand("../mix.lock.oldest", __DIR__)

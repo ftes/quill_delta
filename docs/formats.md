@@ -1,6 +1,6 @@
 # Formats and embeds
 
-These are the built-in renderers for `DeltaHtml.to_html/2`. Unknown attributes
+These are the built-in renderers for `QuillDelta.to_html/2`. Unknown attributes
 leave the content intact. To add or replace a renderer, see
 [Customize the HTML](rendering-options.md).
 

@@ -1,13 +1,13 @@
 # Build and validate documents
 
-Use `DeltaHtml.Document` (since 0.8.0) to prepare content for Quill or
+Use `QuillDelta.Document` to prepare content for Quill or
 check incoming documents before saving. To [generate HTML](getting-started.md)
-from a stored Delta, pass it directly to `DeltaHtml.to_html/2`.
+from a stored Delta, pass it directly to `QuillDelta.to_html/2`.
 
 ## Build a document
 
 ```elixir
-import DeltaHtml.Document
+import QuillDelta.Document
 
 delta = document([
   line("Menu", header: 2),
@@ -15,7 +15,7 @@ delta = document([
   line("Coffee", list: "bullet")
 ])
 
-DeltaHtml.to_html(delta)
+QuillDelta.to_html(delta)
 # => "<h2>Menu</h2><ul><li>Tea<em> (hot)</em></li><li>Coffee</li></ul>"
 ```
 

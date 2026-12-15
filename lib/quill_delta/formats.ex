@@ -1,7 +1,7 @@
-defmodule DeltaHtml.Formats do
+defmodule QuillDelta.Formats do
   @moduledoc false
 
-  alias DeltaHtml.URLPolicy
+  alias QuillDelta.URLPolicy
 
   @sizes %{"small" => "0.75em", "large" => "1.5em", "huge" => "2.5em"}
   @link_allowance 8192

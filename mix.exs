@@ -1,15 +1,15 @@
-defmodule DeltaHtml.MixProject do
+defmodule QuillDelta.MixProject do
   use Mix.Project
 
-  @version "0.8.0"
-  @source_url "https://github.com/ftes/delta_html"
+  @version "0.9.0"
+  @source_url "https://github.com/ftes/quill_delta"
   @description """
-  Convert Quill (Slab) Delta document format to HTML.
+  Build and validate Quill Delta documents and render them as HTML in Elixir.
   """
 
   def project do
     [
-      app: :delta_html,
+      app: :quill_delta,
       version: @version,
       description: @description,
       elixir: "~> 1.18",
@@ -17,7 +17,7 @@ defmodule DeltaHtml.MixProject do
       package: package(),
       deps: deps(),
       dialyzer: dialyzer(),
-      name: "DeltaHtml",
+      name: "QuillDelta",
       source_url: @source_url,
       docs: docs(),
       usage_rules: usage_rules(),
@@ -65,7 +65,7 @@ defmodule DeltaHtml.MixProject do
   defp package do
     [
       licenses: ["MIT"],
-      links: %{"GitHub" => @source_url, "Changelog" => "https://hexdocs.pm/delta_html/#{@version}/changelog.html"},
+      links: %{"GitHub" => @source_url, "Changelog" => "https://hexdocs.pm/quill_delta/#{@version}/changelog.html"},
       files: ~w(lib mix.exs README.md CHANGELOG.md LICENSE.md usage-rules.md)
     ]
   end

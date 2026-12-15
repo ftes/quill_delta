@@ -1,6 +1,6 @@
 # Customize the HTML
 
-Pass options as the second argument to `DeltaHtml.to_html/2`. You can combine
+Pass options as the second argument to `QuillDelta.to_html/2`. You can combine
 options. If you repeat a top-level key, the first value wins. Repeated
 keys inside `urls:` raise `ArgumentError`.
 
@@ -10,7 +10,7 @@ Browsers normally collapse runs of spaces and tabs. To keep them visible,
 wrap the entire fragment in a styled `<div>`:
 
 ```elixir
-DeltaHtml.to_html([%{"insert" => "a   b\n"}], preserve_whitespace: true)
+QuillDelta.to_html([%{"insert" => "a   b\n"}], preserve_whitespace: true)
 # => "<div style=\"white-space: pre-wrap;\"><p>a   b</p></div>"
 ```
 
@@ -18,15 +18,15 @@ DeltaHtml.to_html([%{"insert" => "a   b\n"}], preserve_whitespace: true)
 
 By default, block formatting uses inline styles. To reuse Quill's stylesheet,
 load it on the page and put the output inside an element with class `ql-editor`.
-DeltaHtml supplies only the inner HTML:
+QuillDelta supplies only the inner HTML:
 
 ```elixir
 ops = [%{"insert" => "Menu\n", "attributes" => %{"align" => "center"}}]
 
-DeltaHtml.to_html(ops)
+QuillDelta.to_html(ops)
 # => "<p style=\"text-align: center;\">Menu</p>"
 
-DeltaHtml.to_html(ops, quill_css: true)
+QuillDelta.to_html(ops, quill_css: true)
 # => "<p class=\"ql-align-center\">Menu</p>"
 ```
 
@@ -53,7 +53,7 @@ mention = fn
 end
 
 ops = [%{"insert" => %{"mention" => %{"value" => "Ada"}}}, %{"insert" => "\n"}]
-DeltaHtml.to_html(ops, plugins: [{:embed, "mention", mention}])
+QuillDelta.to_html(ops, plugins: [{:embed, "mention", mention}])
 # => "<p>Ada</p>"
 ```
 
@@ -71,7 +71,7 @@ Choose the callback by where the format appears:
 - `:attribute` returns a CSS declaration or class according to the requested mode.
 - `:group` wraps consecutive lines in one element.
 
-See `DeltaHtml.Plugins` for callback signatures. Returning `nil` skips an
+See `QuillDelta.Plugins` for callback signatures. Returning `nil` skips an
 embed or leaves the current inline or block node unchanged.
 
 ## Reuse a registry
@@ -80,7 +80,7 @@ Start with the built-ins and capture a callback before replacing it to keep
 the default behavior for other values:
 
 ```elixir
-alias DeltaHtml.Registry
+alias QuillDelta.Registry
 
 base = Registry.new()
 default_font = Registry.fetch!(base, :inline, "font")
@@ -92,7 +92,7 @@ end
 
 registry = Registry.register(base, {:inline, "font", font})
 ops = [%{"insert" => "Hi\n", "attributes" => %{"font" => "brand"}}]
-DeltaHtml.to_html(ops, registry: registry)
+QuillDelta.to_html(ops, registry: registry)
 # => "<p><span class=\"brand\">Hi</span></p>"
 ```
 
@@ -100,7 +100,7 @@ The registry is immutable. `plugins:` applies last for one call. The last
 registration for a scope and name wins; inline and block embeds share names.
 Matching formats run in registration order. A replacement keeps its position.
 
-An image or video callback fetched from `DeltaHtml.Registry.new/0` checks the built-in
+An image or video callback fetched from `QuillDelta.Registry.new/0` checks the built-in
 URL format but does not inherit per-render `urls:` rules. If a custom plugin
 delegates to that callback, enforce your URL policy in the plugin first.
 Wrapping the built-in link callback also replaces its multiline repetition
@@ -114,7 +114,7 @@ lines with that attribute, even if the value changes:
 ```elixir
 notice = fn _, lines -> {"aside", [], lines} end
 ops = [%{"insert" => "First\nSecond\n", "attributes" => %{"notice" => true}}]
-DeltaHtml.to_html(ops, plugins: [{:group, "notice", notice}])
+QuillDelta.to_html(ops, plugins: [{:group, "notice", notice}])
 # => "<aside><p>First</p><p>Second</p></aside>"
 ```
 

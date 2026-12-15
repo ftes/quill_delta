@@ -1,4 +1,4 @@
-defmodule DeltaHtml do
+defmodule QuillDelta do
   @moduledoc """
   Renders Quill [Delta](https://quilljs.com/docs/delta) documents as HTML.
 
@@ -6,13 +6,13 @@ defmodule DeltaHtml do
   See [Formats and embeds](formats.html) for built-ins and
   [Customize the HTML](rendering-options.html) for plugins.
 
-  Use `DeltaHtml.Document` to build or validate a document in Elixir.
+  Use `QuillDelta.Document` to build or validate a document in Elixir.
   """
 
-  alias DeltaHtml.Formats
-  alias DeltaHtml.Plugins
-  alias DeltaHtml.Registry
-  alias DeltaHtml.URLPolicy
+  alias QuillDelta.Formats
+  alias QuillDelta.Plugins
+  alias QuillDelta.Registry
+  alias QuillDelta.URLPolicy
 
   @type url_rule :: boolean() | Regex.t() | (URI.t() -> boolean())
   @type url_policy :: url_rule() | [image: url_rule(), video: url_rule(), link: url_rule()]
@@ -36,7 +36,7 @@ defmodule DeltaHtml do
 
   Raises `ArgumentError` for `retain`, `delete`, missing inserts or an invalid
   document shape. Invalid JSON raises `JSON.DecodeError`. To check the structure
-  before rendering, pass decoded input to `DeltaHtml.Document.validate/1`.
+  before rendering, pass decoded input to `QuillDelta.Document.validate/1`.
 
   ## Options
 
@@ -44,8 +44,8 @@ defmodule DeltaHtml do
       Defaults to `false`.
     * `:quill_css` - Use Quill classes for alignment, direction and indentation.
       Supply the stylesheet and `.ql-editor` wrapper. Defaults to `false`.
-    * `:registry` - A reusable `DeltaHtml.Registry`. Defaults to the built-in renderers.
-    * `:plugins` - Per-call registrations applied on top of the registry. See `DeltaHtml.Plugins`.
+    * `:registry` - A reusable `QuillDelta.Registry`. Defaults to the built-in renderers.
+    * `:plugins` - Per-call registrations applied on top of the registry. See `QuillDelta.Plugins`.
     * `:urls` - Controls built-in links and media. Defaults to
       `[image: false, video: true, link: true]`. Set a boolean, a predicate on
       `URI` structs or a regex on the original URL globally or per type.
@@ -54,10 +54,10 @@ defmodule DeltaHtml do
 
   ## Examples
 
-      iex> DeltaHtml.to_html(%{"ops" => [%{"insert" => "Tea & coffee\\n"}]})
+      iex> QuillDelta.to_html(%{"ops" => [%{"insert" => "Tea & coffee\\n"}]})
       "<p>Tea &amp; coffee</p>"
 
-      iex> DeltaHtml.to_html([%{"insert" => "a   b\\n"}], preserve_whitespace: true)
+      iex> QuillDelta.to_html([%{"insert" => "a   b\\n"}], preserve_whitespace: true)
       "<div style=\\"white-space: pre-wrap;\\"><p>a   b</p></div>"
   """
   @spec to_html(String.t() | map() | [map()], [option()]) :: String.t()

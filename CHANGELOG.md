@@ -5,7 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.9.0] — 2026-12-15
 ### Changed
+- **Breaking:** `delta_html` is now `quill_delta`. Replace the dependency and rename `DeltaHtml` modules to `QuillDelta`. Stored Delta documents are unchanged. This is the first release under the new name.
 - **Breaking:** Images are opt-in. Use `urls: [image: true]` to enable HTTP(S) images or supply a URI predicate to restrict hosts.
 - **Breaking:** `urls:` replaces `link_sanitization:`. For the former strict scheme list, use `urls: [link: &(&1.scheme in ~w(http https mailto))]`. Blocked links keep their content without an anchor. URLs must parse as URIs; web URLs with credentials or invalid ports are rejected.
 

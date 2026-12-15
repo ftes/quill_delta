@@ -38,7 +38,7 @@ defmodule RenderBench do
     IO.puts("#{name},#{n},#{bytes},#{size},#{us}")
   end
 
-  defp render(ops), do: byte_size(DeltaHtml.to_html(ops))
+  defp render(ops), do: byte_size(QuillDelta.to_html(ops))
 end
 
 RenderBench.run()

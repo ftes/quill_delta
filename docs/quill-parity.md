@@ -1,15 +1,15 @@
 # Differences from Quill
 
-DeltaHtml renders the document returned by `quill.getContents()`. If you're
+QuillDelta renders the document returned by `quill.getContents()`. If you're
 switching from [`quill.getSemanticHTML()`](https://quilljs.com/docs/api#getsemantichtml),
 expect differences in the markup even when the result looks the same.
 
 ## Layout and styling
 
-- Quill replaces ordinary spaces with non-breaking spaces. DeltaHtml keeps
+- Quill replaces ordinary spaces with non-breaking spaces. QuillDelta keeps
   the original text. Use `preserve_whitespace: true` to show repeated spaces.
 - Quill may merge adjacent inline tags or nest them in a different order.
-  DeltaHtml wraps each formatted insert independently.
+  QuillDelta wraps each formatted insert independently.
 - Block styles default to inline CSS. [Quill CSS mode](rendering-options.md#quill-css)
   also keeps alignment and direction on list items, which `getSemanticHTML()`
   omits. Font and size always use inline styles.
@@ -17,7 +17,7 @@ expect differences in the markup even when the result looks the same.
 ## Links and embeds
 
 Quill checks links using a browser anchor, so `/help` can pass on an HTTPS
-page. DeltaHtml requires an explicit scheme and destination even with the
+page. QuillDelta requires an explicit scheme and destination even with the
 default [link policy](security-policy.md#links). Blocked links lose their
 anchor instead of pointing to `about:blank`.
 
@@ -33,4 +33,4 @@ trees with `getSemanticHTML()` and checks that rendering the normalized
 changes of list kind and combinations of inline formats.
 
 To run the comparison locally, see
-[Contributing](https://github.com/ftes/delta_html/blob/main/CONTRIBUTING.md).
+[Contributing](https://github.com/ftes/quill_delta/blob/main/CONTRIBUTING.md).

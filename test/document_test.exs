@@ -1,9 +1,9 @@
-defmodule DeltaHtml.DocumentTest do
+defmodule QuillDelta.DocumentTest do
   use ExUnit.Case, async: true
 
-  import DeltaHtml.Document
+  import QuillDelta.Document
 
-  doctest DeltaHtml.Document
+  doctest QuillDelta.Document
 
   test "builders reject malformed inputs while allowing custom format values" do
     assert_raise ArgumentError, fn -> text("") end

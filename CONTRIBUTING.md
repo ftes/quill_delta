@@ -48,13 +48,13 @@ publisher opens a PR.
 ## Releasing
 
 One-time setup: restrict the GitHub `release` environment to `v*` tags. In
-[Hex package settings](https://hex.pm/packages/delta_html), enable staged publishing
+[Hex package settings](https://hex.pm/packages/quill_delta), enable staged publishing
 and add a [workload identity](https://hex.pm/docs/workload-identity) for owner
-`ftes`, repository `delta_html`, workflow `ci.yml`, environment `release`.
+`ftes`, repository `quill_delta`, workflow `ci.yml`, environment `release`.
 The workflow filename and environment must match exactly. No API key is needed.
 
 1. On green `main`, preview the version, installation examples and changelog changes
-   with `release/release.exs delta_html --dry-run X.Y.Z` from a checkout of
+   with `release/release.exs quill_delta --dry-run X.Y.Z` from a checkout of
    [ftes/ci](https://github.com/ftes/ci/blob/main/release/release.exs).
 2. Run the same command without `--dry-run` to push the release commits and tag.
    Once both checks on `vX.Y.Z` pass, GitHub Actions verifies the tag is on `main`,
