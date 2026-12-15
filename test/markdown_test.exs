@@ -43,6 +43,19 @@ defmodule QuillDelta.MarkdownTest do
     assert to_markdown(document(ops)) == "- item\n- item\n   - item\n      - item\n   - item"
   end
 
+  test "spaces after a list marker do not change child indentation" do
+    ops = [line("  parent", list: "bullet"), line("child", list: "bullet", indent: 1)]
+    assert to_markdown(document(ops)) == "- parent\n   - child"
+  end
+
+  test "HTML-only style changes do not split emphasis" do
+    assert to_markdown([text("a", bold: true), text("b", bold: true, color: "red")]) == "**ab**"
+  end
+
+  test "literal hashes at the end of a heading survive" do
+    assert to_markdown(line("Title #", header: 2)) == "## Title \\#"
+  end
+
   test "adjacent code spans cannot expose literal HTML or links" do
     literal = "x`<b>raw</b> [click](https://example.org)"
     ops = [text("a", code: true), text(literal, code: true, bold: true)]

@@ -20,24 +20,33 @@ defmodule QuillDelta.Markdown do
   end
 
   defp rich_line(block, body) do
+    # Extra padding after a list marker changes the indentation required by its children.
+    body = if match?({:list, _, _}, block), do: String.trim_leading(body), else: body
     body = String.replace(body, ~r/\A {0,3}(?:\K[-+#=>]|\d{1,9}\K[.)])/, &("\\" <> &1))
 
     case block do
-      {:header, level} -> {:paragraph, String.duplicate("#", level) <> " " <> body}
-      :blockquote -> {:quote, "> " <> body}
-      {:list, kind, depth} -> {:list, depth, @markers[kind] <> body}
-      :paragraph -> {:paragraph, body}
+      {:header, level} ->
+        title = String.replace(body, ~r/[ \t]\K#+[ \t]*\z/, &("\\" <> &1))
+        {:paragraph, String.duplicate("#", level) <> " " <> title}
+
+      :blockquote ->
+        {:quote, "> " <> body}
+
+      {:list, kind, depth} ->
+        {:list, depth, @markers[kind] <> body}
+
+      :paragraph ->
+        {:paragraph, body}
     end
   end
 
   # A literal ! immediately before a link would turn it into an image.
   defp inlines(tokens, urls) do
     tokens
-    |> Enum.chunk_by(fn {_, attrs} -> attrs["code"] == true end)
-    |> Enum.flat_map(&merge_code/1)
+    |> Enum.chunk_by(&run_key/1)
     |> Enum.reverse()
-    |> Enum.reduce([], fn token, rest ->
-      part = inline(token, urls)
+    |> Enum.reduce([], fn run, rest ->
+      part = inline(merge_run(run), urls)
 
       case rest do
         ["[" <> _ | _] -> [String.replace_suffix(part, "!", "\\!") | rest]
@@ -47,18 +56,21 @@ defmodule QuillDelta.Markdown do
     |> IO.iodata_to_binary()
   end
 
-  # Adjacent closing and opening backticks would become a single delimiter.
-  # Keep only formatting that applies to the whole code span.
-  defp merge_code([{_, %{"code" => true} = first}, _ | _] = run) do
+  # Ignore HTML-only styling when joining runs. Adjacent code needs one fence
+  # even when styles differ, so keep only attributes common to the whole span.
+  defp run_key({_, %{"code" => true}}), do: :code
+  defp run_key({_, attrs}), do: Map.take(attrs, ~w(bold italic strike link))
+
+  defp merge_run([token]), do: token
+
+  defp merge_run([{_, first} | _] = run) do
     attrs =
       first
       |> Map.take(~w(code bold italic strike link))
       |> Map.filter(fn {key, value} -> Enum.all?(run, fn {_, attrs} -> attrs[key] == value end) end)
 
-    [{Enum.map_join(run, &elem(&1, 0)), attrs}]
+    {Enum.map_join(run, &elem(&1, 0)), attrs}
   end
-
-  defp merge_code(run), do: run
 
   def render(lines) do
     lines
