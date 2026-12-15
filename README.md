@@ -41,8 +41,9 @@ in Quill and compare the Delta, HTML source and preview in the
 
 ## Migrating from delta_html
 
-Replace `:delta_html` with `:quill_delta` in your dependencies and change
-`DeltaHtml` to `QuillDelta` in module names. Stored documents need no conversion.
+Replace the old dependency with `{:quill_delta, "~> 0.9.0"}` and run
+`mix deps.get`. Change `DeltaHtml` to `QuillDelta` in module names.
+Stored documents need no conversion.
 
 Images are now opt-in. Use `urls: [image: true]` to enable them, or restrict
 hosts with a URI predicate. Replace `link_sanitization: :strict` with
