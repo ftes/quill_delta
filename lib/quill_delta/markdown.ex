@@ -20,8 +20,8 @@ defmodule QuillDelta.Markdown do
   end
 
   defp rich_line(block, body) do
-    # Extra padding after a list marker changes the indentation required by its children.
-    body = if match?({:list, _, _}, block), do: String.trim_leading(body), else: body
+    # Indentation can continue a previous list or change the depth of its children.
+    body = if block == :paragraph or match?({:list, _, _}, block), do: String.replace(body, ~r/\A[ \t]+/, ""), else: body
     body = String.replace(body, ~r/\A {0,3}(?:\K[-+#=>]|\d{1,9}\K[.)])/, &("\\" <> &1))
 
     case block do
@@ -43,10 +43,15 @@ defmodule QuillDelta.Markdown do
   # A literal ! immediately before a link would turn it into an image.
   defp inlines(tokens, urls) do
     tokens
+    |> Enum.map(fn {text, attrs} ->
+      styles = Map.take(attrs, ~w(code bold italic strike))
+      link = attrs["link"]
+      if URLPolicy.allowed?(link, :link, urls), do: {text, Map.put(styles, "link", link)}, else: {text, styles}
+    end)
     |> Enum.chunk_by(&run_key/1)
     |> Enum.reverse()
     |> Enum.reduce([], fn run, rest ->
-      part = inline(merge_run(run), urls)
+      part = inline(merge_run(run))
 
       case rest do
         ["[" <> _ | _] -> [String.replace_suffix(part, "!", "\\!") | rest]
@@ -58,16 +63,13 @@ defmodule QuillDelta.Markdown do
 
   # Ignore HTML-only styling when joining runs. Adjacent code needs one fence
   # even when styles differ, so keep only attributes common to the whole span.
-  defp run_key({_, %{"code" => true}}), do: :code
-  defp run_key({_, attrs}), do: Map.take(attrs, ~w(bold italic strike link))
+  defp run_key({_, %{"code" => true} = attrs}), do: {:code, attrs["link"]}
+  defp run_key({_, attrs}), do: attrs
 
   defp merge_run([token]), do: token
 
   defp merge_run([{_, first} | _] = run) do
-    attrs =
-      first
-      |> Map.take(~w(code bold italic strike link))
-      |> Map.filter(fn {key, value} -> Enum.all?(run, fn {_, attrs} -> attrs[key] == value end) end)
+    attrs = Map.filter(first, fn {key, value} -> Enum.all?(run, fn {_, attrs} -> attrs[key] == value end) end)
 
     {Enum.map_join(run, &elem(&1, 0)), attrs}
   end
@@ -100,11 +102,11 @@ defmodule QuillDelta.Markdown do
     Enum.map_join(lines, separator, &elem(&1, 1))
   end
 
-  defp inline({text, attrs}, urls) do
+  defp inline({text, attrs}) do
     content = if attrs["code"] == true, do: code(text), else: escape(text)
     label = content |> wrap(attrs["bold"], "**") |> wrap(attrs["italic"], "*") |> wrap(attrs["strike"], "~~")
 
-    if URLPolicy.allowed?(attrs["link"], :link, urls) do
+    if attrs["link"] do
       url = String.replace(attrs["link"], ~r/[()&\\]/, &("\\" <> &1))
       "[" <> label <> "](" <> url <> ")"
     else
@@ -124,6 +126,11 @@ defmodule QuillDelta.Markdown do
   defp wrap(text, _, _), do: text
 
   defp code(text) do
+    # cmark-gfm ignores inline delimiters longer than 80 backticks.
+    if String.contains?(text, String.duplicate("`", 80)), do: escape(text), else: code_span(text)
+  end
+
+  defp code_span(text) do
     fence = ticks(text, 1)
     # CommonMark strips one surrounding space unless the entire span is spaces.
     pad =

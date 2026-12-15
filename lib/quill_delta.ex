@@ -82,7 +82,8 @@ defmodule QuillDelta do
   task lists, fenced code blocks, inline code, bold, italic, strike and links.
   Task lists and strike require a compatible Markdown reader. Other formats
   are ignored and embeds are skipped. Whitespace and adjacent formatting
-  runs may render differently from Quill.
+  runs may render differently from Quill. Inline code containing 80 or more
+  consecutive backticks falls back to escaped text for reader compatibility.
 
   The only option is `:urls`, with the same link rules and limits as `to_html/2`.
   Set `urls: false` to keep link labels without destinations. Markdown readers

@@ -30,14 +30,36 @@ defmodule QuillDelta.MarkdownPropertiesTest do
   property "literal text remains one plain paragraph across operation boundaries" do
     check all(
             parts <- list_of(literal(), min_length: 1, max_length: 6),
-            value = String.trim(Enum.join(parts)),
+            raw = Enum.join(parts),
+            value = String.trim(raw),
             value != ""
           ) do
-      # CommonMark discards surrounding whitespace and treats indentation as code.
-      assert [["paragraph", _] | nodes] = parse(Enum.map(String.graphemes(value), &text/1))
+      assert [["paragraph", _] | nodes] = parse(Enum.map(String.graphemes(raw), &text/1))
       assert Enum.all?(nodes, fn [type, _] -> type == "text" end)
       assert Enum.map_join(nodes, &List.last/1) == value
     end
+  end
+
+  test "an indented paragraph after a list cannot turn into a nested heading" do
+    nodes = parse(document([line("a", list: "bullet"), line("    # title")]))
+    assert for(["text", text] <- nodes, into: "", do: text) == "a# title"
+    refute Enum.any?(nodes, fn [type, _] -> type in ~w(heading code_block) end)
+  end
+
+  test "code stays literal at the cmark-gfm delimiter limit" do
+    for n <- [79, 80, 81] do
+      value = String.duplicate("`", n) <> " <b>raw</b> [click](https://example.org)"
+      assert [["paragraph", _] | nodes] = parse([text(value, code: true)], urls: false)
+      expected = if n < 80, do: "code", else: "text"
+      assert Enum.all?(nodes, fn [type, _] -> type == expected end)
+      assert Enum.map_join(nodes, &List.last/1) == value
+    end
+  end
+
+  test "adjacent code spans retain distinct allowed links" do
+    urls = ["https://example.org/a", "https://example.org/b"]
+    nodes = parse(Enum.map(urls, &text("code", code: true, link: &1)))
+    assert for(["link", dest] <- nodes, do: dest) == urls
   end
 
   property "adjacent inline code preserves literal content and backticks" do
