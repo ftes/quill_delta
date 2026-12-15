@@ -15,6 +15,10 @@ this subset on the [oldest supported toolchain](.tool-versions.oldest) (Elixir 1
 OTP 27). On the current toolchain it runs `mix check` and compiles the unpacked Hex
 package in production mode. `mix precommit` is an alias for `mix check`.
 
+`QuillDelta` normalizes inserts and assembles lines. `Formats.block/1` resolves
+newline attributes. `HTML.line/3` renders each line and `HTML.render/2` groups
+adjacent blocks and serializes the result.
+
 For rendering changes, add a regression test. Tag tests that call the reference renderer
 in `quill_harness/` with `:quill`. Record user-facing changes under `[Unreleased]` in
 [CHANGELOG.md](CHANGELOG.md).

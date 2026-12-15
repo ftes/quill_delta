@@ -10,6 +10,7 @@ defmodule QuillDelta do
   """
 
   alias QuillDelta.Formats
+  alias QuillDelta.HTML
   alias QuillDelta.Plugins
   alias QuillDelta.Registry
   alias QuillDelta.URLPolicy
@@ -69,12 +70,15 @@ defmodule QuillDelta do
     opts = Keyword.put(opts, :registry, registry)
 
     delta
+    |> lines(registry, &HTML.line(&1, &2, opts))
+    |> HTML.render(opts)
+  end
+
+  defp lines(delta, registry, render_line) do
+    delta
     |> ops()
     |> Enum.flat_map(&normalize(&1, registry))
-    |> build_lines(opts)
-    |> render_blocks(registry, [])
-    |> maybe_preserve_whitespace(opts[:preserve_whitespace])
-    |> LazyHTML.Tree.to_html()
+    |> build_lines(render_line)
   end
 
   defp ops(json) when is_binary(json), do: document_ops(JSON.decode!(json))
@@ -120,144 +124,22 @@ defmodule QuillDelta do
   defp normalize(%{}, _, _), do: []
   defp normalize(_, _, _), do: raise(ArgumentError, "expected an insert string or embed")
 
-  defp build_lines(tokens, opts) do
+  defp build_lines(tokens, render_line) do
     {blocks, pending} =
       Enum.reduce(tokens, {[], []}, fn
         {:newline, attrs}, {blocks, line} ->
-          {[block(Enum.reverse(line), attrs, opts) | blocks], []}
+          {[render_line.(Enum.reverse(line), attrs) | blocks], []}
 
         {:block, node}, {blocks, line} ->
-          {[node | flush_line(blocks, line, opts)], []}
+          {[node | flush_line(blocks, line, render_line)], []}
 
         token, {blocks, line} ->
           {blocks, [token | line]}
       end)
 
-    blocks |> flush_line(pending, opts) |> Enum.reverse()
+    blocks |> flush_line(pending, render_line) |> Enum.reverse()
   end
 
   defp flush_line(blocks, [], _), do: blocks
-  defp flush_line(blocks, line, opts), do: [block(Enum.reverse(line), %{}, opts) | blocks]
-
-  # Delay inline rendering until we know whether the line is plain code.
-  defp block(line, attrs, opts) do
-    case attrs["code-block"] do
-      true -> code_line(line, "plain")
-      lang when is_binary(lang) and lang != "" -> code_line(line, lang)
-      _ -> rich_line(Enum.map(line, &inline(&1, opts)), attrs, opts)
-    end
-  end
-
-  defp code_line(line, language) do
-    text = for {text, _} <- line, do: text
-    {:group, "code-block", language, {"p", [], text}}
-  end
-
-  defp rich_line(body, attrs, opts) do
-    registry = opts[:registry]
-    kind = attrs["list"]
-
-    cond do
-      Formats.level(attrs["header"]) in 1..6 ->
-        render_line("header", attrs["header"], body, attrs, opts)
-
-      attrs["blockquote"] == true ->
-        render_line("blockquote", true, body, attrs, opts)
-
-      kind in ~w(ordered bullet checked unchecked) ->
-        classes = if opts[:quill_css], do: line_attrs(attrs, opts, "indent"), else: []
-        {:item, Formats.level(attrs["indent"]), kind, classes, body}
-
-      group = Enum.find(registry.group, fn {name, _} -> name not in ["list", "code-block"] and attrs[name] end) ->
-        {name, _} = group
-        {:group, name, attrs[name], {"p", line_attrs(attrs, opts), body}}
-
-      true ->
-        render_line("paragraph", true, body, attrs, opts)
-    end
-  end
-
-  defp render_line(name, value, body, attrs, opts) do
-    paragraph = {"p", line_attrs(attrs, opts), body}
-
-    # Read only registered keys. Updating the shared map can rehash unknown keys on every line.
-    Enum.reduce(opts[:registry].block, paragraph, fn
-      {^name, render}, node -> render.(value, node) || node
-      {key, _}, node when key in ~w(list paragraph header blockquote) -> node
-      {key, render}, node when is_map_key(attrs, key) -> render.(attrs[key], node) || node
-      _, node -> node
-    end)
-  end
-
-  defp line_attrs(attrs, opts, except \\ nil) do
-    mode = if opts[:quill_css], do: :class, else: :style
-
-    parts =
-      for {name, fun} <- opts[:registry].attribute,
-          name != except,
-          Map.has_key?(attrs, name),
-          part = fun.(attrs[name], mode),
-          do: part
-
-    if parts == [], do: [], else: [{Atom.to_string(mode), Enum.join(parts, " ")}]
-  end
-
-  defp render_blocks([], _, html), do: Enum.reverse(html)
-
-  defp render_blocks([{:item, _, _, _, _} | _] = blocks, registry, html) do
-    {nodes, rest} = lists(blocks, 0, [], registry)
-    render_blocks(rest, registry, Enum.reverse(nodes, html))
-  end
-
-  defp render_blocks([{:group, name, value, _} | _] = blocks, registry, html) do
-    {lines, rest} = Enum.split_while(blocks, &match?({:group, ^name, _, _}, &1))
-    render = Registry.fetch!(registry, :group, name)
-    node = render.(value, Enum.map(lines, &elem(&1, 3)))
-    render_blocks(rest, registry, [node | html])
-  end
-
-  defp render_blocks([node | rest], registry, html), do: render_blocks(rest, registry, [node | html])
-
-  # Consume this level and its descendants. On a depth jump, synthesize
-  # an empty parent of the incoming kind without consuming the actual item.
-  defp lists([{:item, depth, kind, attrs, body} | tail] = blocks, level, acc, registry) when depth >= level do
-    {attrs, body, rest} = if depth == level, do: {attrs, body, tail}, else: {[], [], blocks}
-    {nested, rest} = lists(rest, level + 1, [], registry)
-    node = {"li", attrs, body ++ nested}
-    item = if depth == level, do: Registry.fetch!(registry, :block, "list").(kind, node) || node, else: node
-
-    # Keep the kind until the level closes: three kinds render as ul.
-    acc =
-      case acc do
-        [{^kind, items} | prev] -> [{kind, [item | items]} | prev]
-        _ -> [{kind, [item]} | acc]
-      end
-
-    lists(rest, level, acc, registry)
-  end
-
-  defp lists(rest, _, acc, registry) do
-    render = Registry.fetch!(registry, :group, "list")
-
-    nodes =
-      Enum.reduce(acc, [], fn {kind, items}, nodes ->
-        [render.(kind, Enum.reverse(items)) | nodes]
-      end)
-
-    {nodes, rest}
-  end
-
-  defp inline({:embed, node, attrs}, opts), do: inline({node, attrs}, opts)
-  defp inline({node, attrs}, _) when map_size(attrs) == 0, do: node
-
-  defp inline({node, attrs}, opts) do
-    for {name, fun} <- opts[:registry].inline, Map.has_key?(attrs, name), reduce: node do
-      current ->
-        result = if is_function(fun, 3), do: fun.(attrs[name], current, opts), else: fun.(attrs[name], current)
-        result || current
-    end
-  end
-
-  defp maybe_preserve_whitespace(html, true), do: [{"div", [{"style", "white-space: pre-wrap;"}], html}]
-  defp maybe_preserve_whitespace(html, _), do: html
+  defp flush_line(blocks, line, render_line), do: [render_line.(Enum.reverse(line), %{}) | blocks]
 end

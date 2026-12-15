@@ -93,6 +93,21 @@ defmodule QuillDelta.Formats do
     if depth > 0, do: if(mode == :class, do: "ql-indent-#{depth}", else: "padding-left: #{2 * depth}em;")
   end
 
+  # Resolve conflicting newline attributes in Quill's block precedence order.
+  def block(attrs) do
+    code = attrs["code-block"]
+    header = level(attrs["header"])
+
+    cond do
+      code == true -> {:code, "plain"}
+      is_binary(code) and code != "" -> {:code, code}
+      header in 1..6 -> {:header, header}
+      attrs["blockquote"] == true -> :blockquote
+      attrs["list"] in ~w(ordered bullet checked unchecked) -> {:list, attrs["list"], level(attrs["indent"])}
+      true -> :paragraph
+    end
+  end
+
   def level(n) when n in 1..8, do: n
   def level(<<n>>) when n in ?1..?8, do: n - ?0
   def level(_), do: 0
