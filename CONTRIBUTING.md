@@ -47,20 +47,8 @@ publisher opens a PR.
 
 ## Releasing
 
-### First public release (0.9.0 only)
-
-Hex requires a user to create the package. For `v0.9.0`, CI runs the two
-test lanes but skips the entire publish job. Tag the green `main` commit
-after verifying `@version` and the changelog heading. When the tag checks
-pass, run `mix hex.publish` from that revision as the package owner. Verify
-the package and docs on Hex, then use `gh release create v0.9.0 --verify-tag`
-with the 0.9.0 changelog notes. Configure workload identity after this release.
-
-### Subsequent releases
-
-One-time setup: restrict the GitHub `release` environment to `v*` tags. In
-[Hex package settings](https://hex.pm/packages/quill_delta), enable staged publishing
-and add a [workload identity](https://hex.pm/docs/workload-identity) for owner
+The GitHub `release` environment is restricted to `v*` tags. Hex uses staged
+publishing and a [workload identity](https://hex.pm/docs/workload-identity) for owner
 `ftes`, repository `quill_delta`, workflow `ci.yml`, environment `release`.
 The workflow filename and environment must match exactly. No API key is needed.
 
