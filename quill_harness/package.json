@@ -5,6 +5,7 @@
   "description": "Reference Quill renderer harness for quill_delta tests",
   "type": "module",
   "dependencies": {
+    "commonmark": "0.31.2",
     "jsdom": "31.3.0",
     "katex": "0.19.1",
     "quill": "2.0.3"

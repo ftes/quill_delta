@@ -64,7 +64,7 @@ defmodule QuillDelta.Formats do
     budget = @link_allowance + @link_bytes_per_text_byte * bytes
 
     if copies * byte_size(url) > budget and
-         List.keyfind(registry.inline, "link", 0) == {"link", &link/3} do
+         (is_nil(registry) or List.keyfind(registry.inline, "link", 0) == {"link", &link/3}) do
       Map.delete(attrs, "link")
     else
       attrs

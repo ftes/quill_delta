@@ -1,8 +1,8 @@
 defmodule QuillDelta do
   @moduledoc """
-  Renders Quill [Delta](https://quilljs.com/docs/delta) documents as HTML.
+  Renders Quill [Delta](https://quilljs.com/docs/delta) documents as HTML or Markdown.
 
-  Pass the full document from `quill.getContents()` to `to_html/2`.
+  Pass the full document from `quill.getContents()` to `to_html/2` or `to_markdown/2`.
   See [Formats and embeds](formats.html) for built-ins and
   [Customize the HTML](rendering-options.html) for plugins.
 
@@ -11,6 +11,7 @@ defmodule QuillDelta do
 
   alias QuillDelta.Formats
   alias QuillDelta.HTML
+  alias QuillDelta.Markdown
   alias QuillDelta.Plugins
   alias QuillDelta.Registry
   alias QuillDelta.URLPolicy
@@ -74,6 +75,33 @@ defmodule QuillDelta do
     |> HTML.render(opts)
   end
 
+  @doc """
+  Exports a document as Markdown. Accepts the same input as `to_html/2`.
+
+  Supports paragraphs, headings, quotes, nested bullet and ordered lists,
+  task lists, fenced code blocks, inline code, bold, italic, strike and links.
+  Task lists and strike require a compatible Markdown reader. Other formats
+  are ignored and embeds are skipped. Whitespace and adjacent formatting
+  runs may render differently from Quill. Inline code containing 80 or more
+  consecutive backticks falls back to escaped text for reader compatibility.
+
+  The only option is `:urls`, with the same link rules and limits as `to_html/2`.
+  Set `urls: false` to keep link labels without destinations. Markdown readers
+  may still auto-link plain text. Sanitize any HTML generated downstream.
+
+      iex> QuillDelta.to_markdown([%{"insert" => "Hello\\n", "attributes" => %{"header" => 2}}])
+      "## Hello"
+  """
+  @spec to_markdown(String.t() | map() | [map()], urls: url_policy()) :: String.t()
+  def to_markdown(delta, opts \\ []) do
+    URLPolicy.validate!(opts)
+    urls = Keyword.get(opts, :urls, [])
+
+    delta
+    |> lines(nil, &Markdown.line(&1, &2, urls))
+    |> Markdown.render()
+  end
+
   defp lines(delta, registry, render_line) do
     delta
     |> ops()
@@ -107,7 +135,7 @@ defmodule QuillDelta do
     |> Enum.map(&{&1, attrs})
   end
 
-  defp normalize(embed, attrs, registry) when is_map(embed) and map_size(embed) == 1 do
+  defp normalize(embed, attrs, %Registry{} = registry) when is_map(embed) and map_size(embed) == 1 do
     [{name, value}] = Map.to_list(embed)
 
     with {scope, fun} <- Map.get(registry.embeds, name),

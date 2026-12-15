@@ -9,8 +9,11 @@ QuillDelta.to_html(delta, urls: false)
 ```
 
 Use the result as an HTML fragment in the body of a page. These checks
-apply only to the generated HTML. They do not change the stored Delta
-or control what the browser editor and other renderers load.
+do not change the stored Delta or control what the browser editor loads.
+
+`QuillDelta.to_markdown/2` applies the same URL rules and size limits to
+explicit links and skips embeds. Markdown readers can create additional links
+from plain text. Configure your reader accordingly and sanitize its HTML output.
 
 ## Limit document size before rendering
 

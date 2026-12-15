@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Export Quill documents as Markdown with `QuillDelta.to_markdown/2`, including nested lists, code blocks and links governed by `urls:`.
 
 ## [0.9.1] — 2026-12-15
 ### Changed

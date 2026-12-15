@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/hexpm/l/quill_delta.svg)](https://github.com/ftes/quill_delta/blob/main/LICENSE.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/ftes/quill_delta/ci.yml)](https://github.com/ftes/quill_delta/actions/workflows/ci.yml)
 
-Render [Quill Delta](https://quilljs.com/docs/delta) documents as HTML in Elixir,
+Render [Quill Delta](https://quilljs.com/docs/delta) documents as HTML or Markdown in Elixir,
 or [build and validate them](docs/documents.md) on the server.
 Store the Delta for editing and generate HTML for a web page, email or PDF
 without running Quill on the server.
@@ -19,11 +19,18 @@ delta = %{"ops" => [
 
 QuillDelta.to_html(delta)
 # => "<p>Hello <strong>world</strong>!</p>"
+
+QuillDelta.to_markdown(delta)
+# => "Hello **world**!"
 ```
 
 Pass the full document from `quill.getContents()` as JSON, a decoded map or
 the list of inserts. QuillDelta doesn't apply edits (`retain` or `delete`).
 Images are opt-in: see [URL policies](docs/security-policy.md#links) before enabling them.
+
+Markdown export supports headings, quotes, nested lists, tasks, code, emphasis,
+strikethrough and links. It skips embeds and ignores HTML plugins and styling.
+Use `urls: false` to export link labels without destinations.
 
 ## Installation
 
