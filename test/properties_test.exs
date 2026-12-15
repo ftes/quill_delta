@@ -1,11 +1,11 @@
-defmodule DeltaHtml.PropertiesTest do
+defmodule QuillDelta.PropertiesTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  import DeltaHtml
-  import DeltaHtml.Generators
+  import QuillDelta
+  import QuillDelta.Generators
 
-  alias DeltaHtml.Document
+  alias QuillDelta.Document
 
   property "builder output validates and rebuilding from ops preserves every insert" do
     check all(ops <- document()) do

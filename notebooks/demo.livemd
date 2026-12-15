@@ -1,10 +1,10 @@
 <!-- livebook:{"file_entries":[{"type":"attachment","name":"main.js"}]} -->
 
-# DeltaHtml · From editor to HTML
+# QuillDelta · From editor to HTML
 
 ```elixir
 Mix.install([
-  {:delta_html, github: "ftes/delta_html", branch: "main"},
+  {:quill_delta, github: "ftes/quill_delta", branch: "main"},
   {:kino, "~> 0.19.1"}
 ])
 ```
@@ -24,7 +24,7 @@ ops = [
   %{"insert" => " by the lighthouse.\n"}
 ]
 
-html = DeltaHtml.to_html(ops)
+html = QuillDelta.to_html(ops)
 Kino.Layout.grid([Kino.HTML.new(html), Kino.Text.new(html)], columns: 2)
 ```
 
@@ -34,7 +34,7 @@ Make bold text look like a highlighter mark. The second renderer changes
 only the `bold` registration. Both renderers read the same JSON.
 
 ```elixir
-alias DeltaHtml.Registry
+alias QuillDelta.Registry
 
 highlight = fn
   true, node -> {"mark", [], [node]}
@@ -45,8 +45,8 @@ registry = Registry.register(Registry.new(), {:inline, "bold", highlight})
 json = JSON.encode!(%{"ops" => ops})
 
 Kino.Layout.grid([
-  Kino.HTML.new(DeltaHtml.to_html(json)),
-  Kino.HTML.new(DeltaHtml.to_html(json, registry: registry))
+  Kino.HTML.new(QuillDelta.to_html(json)),
+  Kino.HTML.new(QuillDelta.to_html(json, registry: registry))
 ], columns: 2)
 ```
 
@@ -60,7 +60,7 @@ to change the preview without editing the source.
 
 This cell loads Quill 2.0.3 from jsDelivr in your browser. Open the notebook
 by URL or keep `files/main.js` beside `demo.livemd` when downloading it.
-Only DeltaHtml generates the HTML on the right.
+Only QuillDelta generates the HTML on the right.
 
 ```elixir
 defmodule DeltaPlayground do
@@ -76,7 +76,7 @@ defmodule DeltaPlayground do
   @impl true
   def handle_event("render", %{"ops" => ops, "highlight" => highlight}, ctx) do
     opts = if highlight, do: [registry: ctx.assigns.registry], else: []
-    html = DeltaHtml.to_html(ops, opts)
+    html = QuillDelta.to_html(ops, opts)
     send_event(ctx, ctx.origin, "html", html)
     {:noreply, ctx}
   end
@@ -107,6 +107,6 @@ message = [
   %{"insert" => "\n"}
 ]
 
-result = DeltaHtml.to_html(message, plugins: [{:embed, "mention", mention}])
+result = QuillDelta.to_html(message, plugins: [{:embed, "mention", mention}])
 Kino.Layout.grid([Kino.HTML.new(result), Kino.Text.new(result)], columns: 2)
 ```

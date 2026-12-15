@@ -1,12 +1,12 @@
-defmodule DeltaHtml.Document do
+defmodule QuillDelta.Document do
   @moduledoc """
   Builds and validates Quill documents using string-keyed maps.
 
   Attributes accept keywords or maps. Atom keys become strings; values are
   kept as supplied. Formats and embed names need not be registered.
 
-      iex> import DeltaHtml.Document
-      iex> document([line("Title", header: 1), text("Hello", bold: true)]) |> DeltaHtml.to_html()
+      iex> import QuillDelta.Document
+      iex> document([line("Title", header: 1), text("Hello", bold: true)]) |> QuillDelta.to_html()
       "<h1>Title</h1><p><strong>Hello</strong></p>"
   """
 
@@ -29,7 +29,7 @@ defmodule DeltaHtml.Document do
   Builds an embed insert. Atom and string names work for both built-in and
   custom embeds. Only the name and attribute keys are converted to strings.
 
-      iex> DeltaHtml.Document.embed(:formula, "x^2")
+      iex> QuillDelta.Document.embed(:formula, "x^2")
       %{"insert" => %{"formula" => "x^2"}}
   """
   @spec embed(atom() | String.t(), term(), attrs()) :: operation()
@@ -43,7 +43,7 @@ defmodule DeltaHtml.Document do
   Appends a newline carrying the line's block formatting. Returns a flat
   list of inserts. Use `line("")` for a blank line.
 
-      iex> import DeltaHtml.Document
+      iex> import QuillDelta.Document
       iex> line(["Hello ", text("world", bold: true)], header: 2)
       [
         %{"insert" => "Hello "},
@@ -60,7 +60,7 @@ defmodule DeltaHtml.Document do
   to recognize additional block embeds alongside `"video"`.
   Raises `ArgumentError` for invalid operations.
 
-      iex> DeltaHtml.Document.document("Hello")
+      iex> QuillDelta.Document.document("Hello")
       %{"ops" => [%{"insert" => "Hello"}, %{"insert" => "\\n"}]}
   """
   @spec document(content(), [option()]) :: t()
@@ -77,9 +77,9 @@ defmodule DeltaHtml.Document do
   Reports the first invalid operation by zero-based index. Accepts the same
   `:block_embeds` option as `document/2`.
 
-      iex> DeltaHtml.Document.validate([%{"insert" => "Hello"}])
+      iex> QuillDelta.Document.validate([%{"insert" => "Hello"}])
       {:error, :missing_newline}
-      iex> DeltaHtml.Document.validate([%{"retain" => 1}])
+      iex> QuillDelta.Document.validate([%{"retain" => 1}])
       {:error, {0, :invalid_operation}}
   """
   @spec validate(term(), [option()]) :: :ok | {:error, error()}

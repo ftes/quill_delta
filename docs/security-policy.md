@@ -1,11 +1,11 @@
 # Render untrusted content
 
-DeltaHtml escapes text and attribute values when serializing HTML. The
+QuillDelta escapes text and attribute values when serializing HTML. The
 built-in renderers choose the tags and attribute names. When displaying
 user submissions, decide which links and remote images to allow:
 
 ```elixir
-DeltaHtml.to_html(delta, urls: false)
+QuillDelta.to_html(delta, urls: false)
 ```
 
 Use the result as an HTML fragment in the body of a page. These checks
@@ -17,7 +17,7 @@ or control what the browser editor and other renderers load.
 Enforce a byte limit on the **uncompressed request body before JSON decoding**,
 including imports and uploads. Apply the same limit when saving generated
 documents. Choose it based on the largest documents your application needs
-and how many renders can run at once. `DeltaHtml.Document.validate/2` checks
+and how many renders can run at once. `QuillDelta.Document.validate/2` checks
 structure, not resource use.
 
 Also limit operation and line counts before rendering untrusted documents.
@@ -56,7 +56,7 @@ Prefer a predicate on the parsed URI. The HTTP(S) host retains its original
 case; `mailto`, `tel` and `sms` have a `nil` host. Return `true` to allow a destination:
 
 ```elixir
-DeltaHtml.to_html(delta, urls: [
+QuillDelta.to_html(delta, urls: [
   image: &(&1.scheme == "https" and &1.host == "cdn.example.org" and &1.port == 443),
   link: &(&1.scheme in ~w(http https mailto)),
   video: false
@@ -68,13 +68,13 @@ defaults, including the image rule. `true` allows every supported destination;
 `false` disables all three types. A regex matches the original URL string:
 
 ```elixir
-DeltaHtml.to_html(delta, urls: &(&1.scheme == "https"))
-DeltaHtml.to_html(delta, urls: [image: ~r{\Ahttps://cdn\.example\.org/}])
+QuillDelta.to_html(delta, urls: &(&1.scheme == "https"))
+QuillDelta.to_html(delta, urls: [image: ~r{\Ahttps://cdn\.example\.org/}])
 ```
 
 ## Remote images
 
-Opening a page or email with an image can contact the image host. DeltaHtml
+Opening a page or email with an image can contact the image host. QuillDelta
 doesn't fetch URLs. If a PDF generator or preview service does, restrict its
 network access and check redirects there too.
 

@@ -1,8 +1,8 @@
-defmodule DeltaHtml.Generators do
+defmodule QuillDelta.Generators do
   @moduledoc false
   use ExUnitProperties
 
-  alias DeltaHtml.Document
+  alias QuillDelta.Document
 
   def text do
     chars = [?a..?z, ?0..?9, ?\s, ?\t, ?<, ?>, ?&, ?", ?', ?é, ?界, ?🙂, 0x300..0x36F, ?א..?ת, ?😀..?🙏]

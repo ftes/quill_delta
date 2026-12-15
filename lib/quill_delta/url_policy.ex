@@ -1,4 +1,4 @@
-defmodule DeltaHtml.URLPolicy do
+defmodule QuillDelta.URLPolicy do
   @moduledoc false
 
   @defaults [image: false, video: true, link: true]

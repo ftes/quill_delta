@@ -1,11 +1,11 @@
-defmodule DeltaHtml.Plugins do
+defmodule QuillDelta.Plugins do
   @moduledoc """
   Register a renderer for a Quill embed or format by its Delta name. Registrations
-  are local to one `DeltaHtml.to_html/2` call.
+  are local to one `QuillDelta.to_html/2` call.
 
       iex> badge = fn label, _attrs -> if is_binary(label), do: {"span", [{"class", "badge"}], [label]} end
       iex> ops = [%{"insert" => %{"badge" => "A & B"}}]
-      iex> DeltaHtml.to_html(ops, plugins: [{:embed, "badge", badge}])
+      iex> QuillDelta.to_html(ops, plugins: [{:embed, "badge", badge}])
       "<p><span class=\\"badge\\">A &amp; B</span></p>"
 
   * `:embed` receives the embed value and its attributes. Return text or a
@@ -26,7 +26,7 @@ defmodule DeltaHtml.Plugins do
   The last registration replaces the previous renderer, including a built-in.
   Inline and block callbacks run in registration order and may return `nil`
   to leave the node alone. Unregistered embeds are skipped. For reusable
-  configurations and delegating to a built-in, see `DeltaHtml.Registry`.
+  configurations and delegating to a built-in, see `QuillDelta.Registry`.
 
   Plugins are trusted Elixir code. Strings are escaped as text, never inserted
   as raw HTML. Use fixed tag and attribute names and validate untrusted values,

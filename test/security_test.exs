@@ -1,9 +1,9 @@
-defmodule DeltaHtml.SecurityTest do
+defmodule QuillDelta.SecurityTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias DeltaHtml.Document
-  alias DeltaHtml.Generators
+  alias QuillDelta.Document
+  alias QuillDelta.Generators
 
   @url "https://example.org/a?b=1&c=2"
   @formats ~w(bold italic underline strike code script font size color background link header blockquote
@@ -12,7 +12,7 @@ defmodule DeltaHtml.SecurityTest do
   property "structurally valid documents with arbitrary format values render using only built-in markup" do
     check all(ops <- untrusted_document(), css <- boolean()) do
       assert :ok = Document.validate(ops)
-      html = DeltaHtml.to_html(ops, urls: true, quill_css: css)
+      html = QuillDelta.to_html(ops, urls: true, quill_css: css)
       html |> LazyHTML.from_fragment() |> LazyHTML.to_tree() |> Enum.each(&check_node/1)
     end
   end
@@ -31,7 +31,7 @@ defmodule DeltaHtml.SecurityTest do
     }
 
     for css <- [false, true] do
-      assert DeltaHtml.to_html([%{"insert" => "visible\n", "attributes" => attrs}], quill_css: css) ==
+      assert QuillDelta.to_html([%{"insert" => "visible\n", "attributes" => attrs}], quill_css: css) ==
                "<p>visible</p>"
     end
   end
@@ -52,13 +52,13 @@ defmodule DeltaHtml.SecurityTest do
         ],
         rule <- [true, ~r/.*/, reject] do
       delta = Document.line([Document.text("label", link: url), Document.embed(:image, url), Document.embed(:video, url)])
-      assert DeltaHtml.to_html(delta, urls: rule) == "<p>label</p>"
+      assert QuillDelta.to_html(delta, urls: rule) == "<p>label</p>"
     end
   end
 
   test "CSS colors respect the byte boundary and cannot add declarations" do
     color = String.duplicate("a", 64)
-    render = fn value -> DeltaHtml.to_html(Document.line(Document.text("x", color: value))) end
+    render = fn value -> QuillDelta.to_html(Document.line(Document.text("x", color: value))) end
     assert render.(color) == ~s(<p><span style="color: #{color};">x</span></p>)
 
     for value <- [color <> "a", "blue\n", "red;display:none", "url(example.org)", "rgb(1,2,3);"] do

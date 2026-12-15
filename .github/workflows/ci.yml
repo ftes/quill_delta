@@ -89,7 +89,8 @@ jobs:
   publish:
     name: Publish to Hex and GitHub
     needs: check
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    # Hex requires a local first publish before workload identity can be configured.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.ref_name != 'v0.9.0'
     runs-on: ubuntu-26.04
     environment: release
     timeout-minutes: 360
@@ -134,4 +135,4 @@ jobs:
           flags=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" --verify-tag "${flags[@]}" \
-            --title "DeltaHtml ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"
+            --title "QuillDelta ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"

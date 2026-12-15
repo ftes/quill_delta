@@ -1,11 +1,11 @@
-defmodule DeltaHtml.QuillParityTest do
+defmodule QuillDelta.QuillParityTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  import DeltaHtml
-  import DeltaHtml.Generators
+  import QuillDelta
+  import QuillDelta.Generators
 
-  alias DeltaHtml.Document
+  alias QuillDelta.Document
 
   @moduletag :quill
 
@@ -73,7 +73,7 @@ defmodule DeltaHtml.QuillParityTest do
 
   test "overriding built-ins is local to one registry in both renderers" do
     registry =
-      DeltaHtml.Registry.register(DeltaHtml.Registry.new(), [
+      QuillDelta.Registry.register(QuillDelta.Registry.new(), [
         {:inline, "bold", fn true, node -> {"b", [], [node]} end},
         {:block, "header", fn level, {"p", attrs, body} -> {"h#{level + 2}", attrs, body} end}
       ])
@@ -135,7 +135,7 @@ defmodule DeltaHtml.QuillParityTest do
     for attrs <- combinations(rest), value <- [false, true], do: Map.put(attrs, key, value)
   end
 
-  # Wrapper order is part of DeltaHtml's output but differs from Quill's.
+  # Wrapper order is part of QuillDelta's output but differs from Quill's.
   defp tags(html) do
     html |> tree() |> nested_tags() |> Enum.sort()
   end
@@ -191,7 +191,7 @@ defmodule DeltaHtml.QuillParityTest do
     # Quill serializes ordinary spaces in text nodes as &nbsp;.
     expected = String.replace(html, "&nbsp;", " ")
 
-    assert tree(actual) == tree(expected), "Delta: #{inspect(ops)}\nQuill: #{html}\nDeltaHtml: #{actual}"
+    assert tree(actual) == tree(expected), "Delta: #{inspect(ops)}\nQuill: #{html}\nQuillDelta: #{actual}"
     assert to_html(normalized, opts) == actual
   end
 

@@ -23,7 +23,7 @@ jobs:
       EDITOR_PHASE: infer
       MIX_ENV: test
     if: >-
-      github.repository == 'ftes/delta_html' && vars.OPENCODE_ENABLED == 'true' &&
+      github.repository == 'ftes/quill_delta' && vars.OPENCODE_ENABLED == 'true' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       (github.event_name == 'schedule' || github.actor == github.triggering_actor)
     runs-on: ubuntu-26.04
