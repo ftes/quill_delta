@@ -125,7 +125,12 @@ defmodule QuillDelta.Markdown do
 
   defp code(text) do
     fence = ticks(text, 1)
-    pad = if String.starts_with?(text, ["`", " "]) or String.ends_with?(text, ["`", " "]), do: " ", else: ""
+    # CommonMark strips one surrounding space unless the entire span is spaces.
+    pad =
+      if String.trim(text, " ") != "" and (String.starts_with?(text, ["`", " "]) or String.ends_with?(text, ["`", " "])),
+        do: " ",
+        else: ""
+
     fence <> pad <> text <> pad <> fence
   end
 

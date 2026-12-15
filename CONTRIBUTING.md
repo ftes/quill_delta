@@ -6,7 +6,7 @@ with npm for the Quill reference tests.
 ```sh
 mix setup             # Install Mix dependencies and the Quill harness
 mix test              # Run all tests, including Quill comparisons
-mix test --only quill # Run just the Quill comparisons
+mix test --only quill # Run the Quill and CommonMark reference tests
 mix check             # Run mix lint and the full test suite
 ```
 
@@ -20,7 +20,7 @@ newline attributes. `HTML.line/3` and `Markdown.line/3` render individual
 lines. `HTML.render/2` and `Markdown.render/1` group adjacent blocks and
 serialize the result.
 
-For rendering changes, add a regression test. Tag tests that call the reference renderer
+For rendering changes, add a regression test. Tag tests that call a reference parser or renderer
 in `quill_harness/` with `:quill`. Record user-facing changes under `[Unreleased]` in
 [CHANGELOG.md](CHANGELOG.md).
 
