@@ -12,10 +12,13 @@ defmodule QuillDelta.PropertiesTest do
       assert :ok = Document.validate(ops)
       envelope = Document.document(ops)
       assert envelope == %{"ops" => ops}
-      expected = to_html(ops)
-      assert to_html(envelope) == expected
-      assert to_html(JSON.encode!(ops)) == expected
-      assert to_html(JSON.encode!(envelope)) == expected
+
+      for render <- [&to_html/1, &to_markdown/1] do
+        expected = render.(ops)
+        assert render.(envelope) == expected
+        assert render.(JSON.encode!(ops)) == expected
+        assert render.(JSON.encode!(envelope)) == expected
+      end
     end
   end
 
@@ -65,6 +68,7 @@ defmodule QuillDelta.PropertiesTest do
       combined = Document.text(Enum.join(values, "\n") <> "\n", Map.merge(formats, attrs))
       lines = for value <- values, do: Document.line(Document.text(value, formats), attrs)
       assert to_html([combined]) == to_html(Document.document(lines))
+      assert to_markdown([combined]) == to_markdown(Document.document(lines))
     end
   end
 

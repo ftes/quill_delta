@@ -4,7 +4,7 @@ defmodule QuillDelta.MixProject do
   @version "0.9.1"
   @source_url "https://github.com/ftes/quill_delta"
   @description """
-  Build and validate Quill Delta documents and render them as HTML in Elixir.
+  Build and validate Quill Delta documents and render them as HTML or Markdown in Elixir.
   """
 
   def project do

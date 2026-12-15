@@ -16,8 +16,9 @@ OTP 27). On the current toolchain it runs `mix check` and compiles the unpacked 
 package in production mode. `mix precommit` is an alias for `mix check`.
 
 `QuillDelta` normalizes inserts and assembles lines. `Formats.block/1` resolves
-newline attributes. `HTML.line/3` renders each line and `HTML.render/2` groups
-adjacent blocks and serializes the result.
+newline attributes. `HTML.line/3` and `Markdown.line/3` render individual
+lines. `HTML.render/2` and `Markdown.render/1` group adjacent blocks and
+serialize the result.
 
 For rendering changes, add a regression test. Tag tests that call the reference renderer
 in `quill_harness/` with `:quill`. Record user-facing changes under `[Unreleased]` in
