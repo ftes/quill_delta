@@ -58,7 +58,8 @@ to **Packing list**, indent an item, and compare the flat Delta with the
 nested list in the HTML. Toggle **Highlight bold** in the first example
 to change the preview without editing the source.
 
-This cell loads Quill 2.0.3 from jsDelivr in your browser. Open the notebook
+The editors load Quill 2.0.3 and, in the last example, quill-mention 6.1.1
+from jsDelivr in your browser. Open the notebook
 by URL or keep `files/main.js` beside `demo.livemd` when downloading it.
 Only QuillDelta generates the HTML on the right.
 
@@ -67,15 +68,19 @@ defmodule DeltaPlayground do
   use Kino.JS
   use Kino.JS.Live
 
-  @impl true
-  def init({ops, registry}, ctx), do: {:ok, assign(ctx, ops: ops, registry: registry)}
+  def new(ops, render_options, people \\ []) do
+    Kino.JS.Live.new(__MODULE__, {%{ops: ops, people: people}, render_options})
+  end
 
   @impl true
-  def handle_connect(ctx), do: {:ok, ctx.assigns.ops, ctx}
+  def init({editor, opts}, ctx), do: {:ok, assign(ctx, editor: editor, opts: opts)}
 
   @impl true
-  def handle_event("render", %{"ops" => ops, "highlight" => highlight}, ctx) do
-    opts = if highlight, do: [registry: ctx.assigns.registry], else: []
+  def handle_connect(ctx), do: {:ok, ctx.assigns.editor, ctx}
+
+  @impl true
+  def handle_event("render", %{"ops" => ops, "custom" => custom}, ctx) do
+    opts = if custom, do: ctx.assigns.opts, else: []
     html = QuillDelta.to_html(ops, opts)
     send_event(ctx, ctx.origin, "html", html)
     {:noreply, ctx}
@@ -86,14 +91,16 @@ defmodule DeltaPlayground do
   end
 end
 
-Kino.JS.Live.new(DeltaPlayground, {ops, registry})
+DeltaPlayground.new(ops, registry: registry)
 ```
 
 ## Add a mention
 
-Your editor decides what a mention stores. Here the plugin reads only the
-display name and returns a tree. Try a name containing `<` or `&` and inspect
-the escaped HTML. Remove the plugin to see what happens to an unknown embed.
+Type `@` in the editor and choose a crew member with the arrow keys and
+Enter. [quill-mention](https://github.com/quill-mention/quill-mention) stores
+an embed in the Delta. The Elixir plugin below reads only its display name.
+Notice how `&` is escaped in the HTML. Uncheck **Render mentions** to see
+how QuillDelta handles an unknown embed without changing the document.
 
 ```elixir
 mention = fn
@@ -101,12 +108,19 @@ mention = fn
   _, _ -> nil
 end
 
-message = [
-  %{"insert" => "Captain: "},
-  %{"insert" => %{"mention" => %{"value" => "Ada & Sam"}}},
-  %{"insert" => "\n"}
+people = [
+  %{id: "1", value: "Ada & Sam"},
+  %{id: "2", value: "Grace Hopper"},
+  %{id: "3", value: "Lin Chen"}
 ]
 
-result = QuillDelta.to_html(message, plugins: [{:embed, "mention", mention}])
-Kino.Layout.grid([Kino.HTML.new(result), Kino.Text.new(result)], columns: 2)
+captain = Map.put(hd(people), :denotationChar, "@")
+
+message = [
+  %{"insert" => "Captain: "},
+  %{"insert" => %{"mention" => captain}},
+  %{"insert" => "\nCrew: \n"}
+]
+
+DeltaPlayground.new(message, [plugins: [{:embed, "mention", mention}]], people)
 ```
