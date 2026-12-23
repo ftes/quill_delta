@@ -1,17 +1,17 @@
-<!-- livebook:{"file_entries":[{"type":"attachment","name":"main.js"}]} -->
+<!-- livebook:{"file_entries":[{"type":"attachment","name":"main.js"},{"type":"attachment","name":"renderers.png"}]} -->
 
 # QuillDelta · From editor to HTML
 
 ```elixir
 Mix.install([
-  {:quill_delta, github: "ftes/quill_delta", branch: "main"},
+  {:quill_delta, "~> 0.9.1"},
   {:kino, "~> 0.19.1"}
 ])
 ```
 
 ## Render a saved document
 
-This notebook follows the main branch. Start with the insert operations you
+Start with the insert operations you
 would store from `quill.getContents()`. Move `header` from the newline to
 the first word and run the cell again. What changes?
 
@@ -25,7 +25,14 @@ ops = [
 ]
 
 html = QuillDelta.to_html(ops)
-Kino.Layout.grid([Kino.HTML.new(html), Kino.Text.new(html)], columns: 2)
+IO.puts(html)
+Kino.HTML.new(html)
+```
+
+<!-- livebook:{"output":true} -->
+
+```html
+<h2>Saturday at the pier</h2><p>Meet at <strong>08:30</strong> by the lighthouse.</p>
 ```
 
 ## Change the renderer, keep the document
@@ -50,6 +57,10 @@ Kino.Layout.grid([
 ], columns: 2)
 ```
 
+The default renderer wraps the time in `<strong>`. The custom one uses `<mark>`:
+
+![The same meeting notice with 08:30 in bold on the left and highlighted on the right](files/renderers.png)
+
 ## Edit in Quill and render in Elixir
 
 Run this cell and try the **Code** example. Press Enter in the middle of
@@ -60,7 +71,7 @@ to change the preview without editing the source.
 
 The editors load Quill 2.0.3 and, in the last example, quill-mention 6.1.1
 from jsDelivr in your browser. Open the notebook
-by URL or keep `files/main.js` beside `demo.livemd` when downloading it.
+by URL or keep the `files/` directory beside `demo.livemd` when downloading it.
 Only QuillDelta generates the HTML on the right.
 
 ```elixir
