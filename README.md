@@ -34,7 +34,7 @@ Add QuillDelta to `deps` in `mix.exs` (Elixir 1.18 or later):
 ```
 
 Run `mix deps.get`, then try the example in `iex -S mix`. In the
-[interactive notebook](https://github.com/ftes/quill_delta/blob/main/notebooks/demo.livemd),
+[interactive notebook](notebooks/demo.livemd),
 edit text in Quill or insert an `@mention` with quill-mention. Compare the
 live Delta, HTML source and preview as you switch Elixir renderers.
 

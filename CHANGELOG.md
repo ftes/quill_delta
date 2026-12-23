@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Read the Livebook demo with sample output in HexDocs or run it against the Hex release.
 - Try `@` autocomplete in the [Livebook demo](https://github.com/ftes/quill_delta/blob/main/notebooks/demo.livemd) and toggle the mention renderer to compare the HTML and preview.
 
 ## [0.9.1] — 2026-12-15

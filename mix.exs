@@ -76,9 +76,11 @@ defmodule QuillDelta.MixProject do
       source_ref: "v#{@version}",
       source_url: @source_url,
       extra_section: "GUIDES",
+      assets: %{"notebooks/files" => "files"},
       extras: [
         "README.md": [title: "Overview"],
         "docs/getting-started.md": [title: "Render a Quill document"],
+        "notebooks/demo.livemd": [title: "From editor to HTML"],
         "docs/rendering-options.md": [title: "Customize the HTML"],
         "docs/security-policy.md": [title: "Render untrusted content"],
         "docs/documents.md": [title: "Build and validate documents"],
@@ -87,7 +89,7 @@ defmodule QuillDelta.MixProject do
         "CHANGELOG.md": [title: "Changelog"]
       ],
       groups_for_extras: [
-        Introduction: ["README.md", "docs/getting-started.md"],
+        Introduction: ["README.md", "docs/getting-started.md", "notebooks/demo.livemd"],
         Rendering: ["docs/rendering-options.md", "docs/security-policy.md"],
         Documents: ["docs/documents.md"],
         Reference: ["docs/formats.md", "docs/quill-parity.md", "CHANGELOG.md"]
