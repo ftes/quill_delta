@@ -33,7 +33,7 @@ jobs:
       branch: ${{ steps.gate.outputs.branch }}
     steps:
       - id: gate
-        uses: ftes/ci/opencode@30be53bd945671737c9b28eedb39887a853046c8 # v1.0.32
+        uses: ftes/ci/opencode@04f526bd785defc130a611622b437f88ef70b7c7 # v1.0.33
         with:
           mode: gate
 
@@ -74,9 +74,9 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
           fetch-depth: 0
-      - uses: ftes/ci/opencode-install@30be53bd945671737c9b28eedb39887a853046c8 # v1.0.32
+      - uses: ftes/ci/opencode-install@04f526bd785defc130a611622b437f88ef70b7c7 # v1.0.33
       - id: auth
-        uses: ftes/ci/opencode-auth@30be53bd945671737c9b28eedb39887a853046c8 # v1.0.32
+        uses: ftes/ci/opencode-auth@04f526bd785defc130a611622b437f88ef70b7c7 # v1.0.33
         with:
           client-id: ${{ vars.OPENCODE_CLIENT_ID }}
           model: ${{ vars.OPENCODE_MODEL }}
@@ -90,7 +90,7 @@ jobs:
           else
             git switch -c "$BRANCH"
           fi
-      - uses: ftes/ci/setup@30be53bd945671737c9b28eedb39887a853046c8 # v1.0.32
+      - uses: ftes/ci/setup@04f526bd785defc130a611622b437f88ef70b7c7 # v1.0.33
         with:
           cache: "false"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -98,7 +98,7 @@ jobs:
           node-version: 26
           package-manager-cache: false
       - run: mix quill.setup
-      - uses: ftes/ci/opencode@30be53bd945671737c9b28eedb39887a853046c8 # v1.0.32
+      - uses: ftes/ci/opencode@04f526bd785defc130a611622b437f88ef70b7c7 # v1.0.33
         with:
           mode: command
           branch: ${{ needs.gate.outputs.branch }}
